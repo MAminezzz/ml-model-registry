@@ -62,5 +62,15 @@ jobs:
           docker compose up -d
       - name: Verification de l'API
         run: |
-          Start-Sleep -Seconds 25
-          Invoke-RestMethod http://localhost:8081/users | ConvertTo-Json
+          $ok = $false
+          for ($i = 1; $i -le 15; $i++) {
+            try {
+              Invoke-RestMethod http://localhost:8081/users | ConvertTo-Json
+              $ok = $true
+              break
+            } catch {
+              Write-Host "API pas prete, tentative $i sur 15"
+              Start-Sleep -Seconds 10
+            }
+          }
+          if (-not $ok) { exit 1 }
